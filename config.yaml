@@ -1,0 +1,82 @@
+# ------------------------------------------------------------
+# Search settings. Edit freely; no code changes needed.
+# Matching ignores upper/lower case and looks for whole words.
+# ------------------------------------------------------------
+
+title_filters:
+  # A job is kept if its title contains AT LEAST ONE of these
+  include:
+    - Financial Analyst
+    - Senior Financial Analyst
+    - FP&A
+    - Financial Planning
+    - Finance Manager
+    - Strategic Finance
+    - Business Finance
+    - Finance Business Partner
+    - Finance Analyst
+    - Financial Analysis
+    - Planning & Analysis
+    - Planning and Analysis
+    - Finance & Strategy
+    - Finance and Strategy
+
+  # A job is dropped if its title contains ANY of these
+  exclude:
+    - Intern
+    - Internship
+    - Director
+    # "Vice President" and "VP" are NOT excluded on purpose: at banks they are
+    # mid-level titles. The years-of-experience limit filters the senior ones.
+    - Head of
+    - Accountant
+    - Accounting
+    - Tax
+    - Audit
+    - Quantitative
+    - HRBP
+    - Assistant
+    - Credit Analyst
+
+experience:
+  # Drop a job if its description asks for MORE than this many years.
+  # 10 means: "10+ years" is kept, "11+ years" or "12 years" is dropped.
+  # This lets Manager and Senior Manager roles through when they are
+  # within reach. For ranges like "8-12 years" the lower number counts.
+  max_years_required: 10
+  # If the description does not mention years, keep the job (true) or drop it (false)
+  keep_if_not_stated: true
+
+age:
+  # Drop jobs published more than this many days ago (0 = no limit).
+  # Jobs whose site does not show a publication date are kept.
+  max_age_days: 30
+
+location:
+  # Only keep jobs located in the United States (on-site, hybrid or remote)
+  us_only: true
+
+search:
+  # Big job sites (Workday, Oracle, Eightfold) have a search box instead of a
+  # full list. These words are typed into it, one at a time. Leave the list
+  # empty to reuse the "include" words above.
+  terms:
+    - Financial Analyst
+    - FP&A
+    - Financial Planning
+    - Finance Manager
+    - Strategic Finance
+    - Business Finance
+    - Finance Business Partner
+    - Finance Analyst
+    - Financial Analysis
+    - Planning & Analysis
+    - Finance & Strategy
+  # How many pages of results to read for each word (about 10 to 25 jobs per page)
+  max_pages_per_term: 3
+
+http:
+  # Seconds to wait between requests to the same job board (be polite)
+  delay_seconds: 1.5
+  # Seconds before giving up on a slow request
+  timeout_seconds: 30

@@ -1,0 +1,78 @@
+# Runs the job monitor every day at 7:00 am New York time, on GitHub's servers
+# (your computer can be off). It is free for public repositories.
+#
+# GitHub schedules use UTC time and do not know about daylight saving time, so
+# the workflow is scheduled twice (11:00 and 12:00 UTC). The first step checks the
+# New York clock and lets only one of the two continue each day:
+#   summer (EDT): 11:00 UTC = 7:00 am  -> runs;  12:00 UTC = 8:00 am -> already ran, skips
+#   winter (EST): 11:00 UTC = 6:00 am  -> too early, skips;  12:00 UTC = 7:00 am -> runs
+# GitHub sometimes starts scheduled runs a few minutes late; that is normal.
+
+name: Daily job monitor
+
+on:
+  schedule:
+    - cron: "0 11 * * *"
+    - cron: "0 12 * * *"
+  workflow_dispatch: {}   # adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write         # needed to save seen_jobs.json back to the repo
+
+concurrency:
+  group: daily-job-monitor
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decide if it is time to run
+        id: gate
+        run: |
+          hour=$(TZ=America/New_York date +%H)
+          today=$(TZ=America/New_York date +%F)
+          last=$(cat last_run_date.txt 2>/dev/null || echo none)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "Manual run: going ahead."
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          elif [ "$hour" -lt 7 ]; then
+            echo "It is $hour:00 in New York, before 7 am. Skipping."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          elif [ "$last" = "$today" ]; then
+            echo "Already ran today ($today). Skipping."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go == 'true'
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install requirements
+        if: steps.gate.outputs.go == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Check jobs and send the email
+        if: steps.gate.outputs.go == 'true'
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+        run: python main.py
+
+      - name: Save seen_jobs.json back to the repo
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          TZ=America/New_York date +%F > last_run_date.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git add seen_jobs.json last_run_date.txt
+          git commit -m "Daily run $(TZ=America/New_York date +%F): update seen jobs" || echo "Nothing to save."
+          git push

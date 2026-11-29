@@ -1,0 +1,19 @@
+# Private credentials: never upload
+.env
+*.env
+!.env.example
+
+# Virtual environment and Python caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Local reports and logs
+reports/
+*.log
+
+# Editor and system files
+.vscode/
+.DS_Store
+Thumbs.db

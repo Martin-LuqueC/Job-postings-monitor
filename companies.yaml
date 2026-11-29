@@ -1,0 +1,104 @@
+# ------------------------------------------------------------
+# Companies to monitor.
+#
+# Each line is one company:
+#   name:  how it appears in the email
+#   ats:   the job system it uses. One of:
+#          greenhouse, lever, ashby, smartrecruiters, workday,
+#          eightfold, oracle, jibe, atlassian, unsupported
+#   The other fields tell the script where the company's public job feed is:
+#     greenhouse / lever / ashby / smartrecruiters:  board
+#     workday:   tenant, wd, site   (from https://TENANT.WD.myworkdayjobs.com/SITE)
+#     eightfold: host, domain, api (v2 or pcsx)
+#     oracle:    host, site         (from https://HOST/hcmUI/CandidateExperience/en/sites/SITE)
+#     jibe:      host
+#   note: free text, shown in the report (useful for unsupported companies)
+#
+# To stop monitoring a company, delete its line or put # in front of it.
+# ------------------------------------------------------------
+
+companies:
+  # Big tech and software
+  - {name: Microsoft, ats: eightfold, host: apply.careers.microsoft.com, domain: microsoft.com, api: pcsx}
+  - {name: Google, ats: unsupported, note: "Own career site without a public job feed"}
+  - {name: Meta, ats: unsupported, note: "Own career site without a public job feed"}
+  - {name: Apple, ats: unsupported, note: "Own career site without a public job feed"}
+  - {name: Nvidia, ats: workday, tenant: nvidia, wd: wd5, site: NVIDIAExternalCareerSite}
+  - {name: Salesforce, ats: workday, tenant: salesforce, wd: wd12, site: External_Career_Site}
+  - {name: Adobe, ats: workday, tenant: adobe, wd: wd5, site: external_experienced}
+  - {name: Intel, ats: workday, tenant: intel, wd: wd1, site: External}
+  - {name: Cisco, ats: workday, tenant: cisco, wd: wd5, site: Cisco_Careers}
+  - {name: IBM, ats: unsupported, note: "Own career site without a public job feed"}
+  - {name: Dell, ats: oracle, host: enterpriseplatform.dell.com, site: CX_1001}
+  - {name: HP, ats: workday, tenant: hp, wd: wd5, site: ExternalCareerSite}
+  - {name: Hewlett Packard Enterprise, ats: workday, tenant: hpe, wd: wd5, site: Jobsathpe}
+  - {name: Qualcomm, ats: eightfold, host: careers.qualcomm.com, domain: qualcomm.com, api: pcsx}
+  - {name: AMD, ats: jibe, host: careers.amd.com}
+  - {name: Micron, ats: workday, tenant: micron, wd: wd1, site: External}
+  - {name: Broadcom, ats: workday, tenant: broadcom, wd: wd1, site: External_Career}
+  - {name: ServiceNow, ats: smartrecruiters, board: ServiceNow}
+  - {name: Workday, ats: workday, tenant: workday, wd: wd5, site: Workday}
+  - {name: Snowflake, ats: ashby, board: snowflake}
+  - {name: Databricks, ats: greenhouse, board: databricks}
+  - {name: Intuit, ats: unsupported, note: "Career site (jobs.intuit.com) has no public job feed"}
+  # Autodesk: this Workday feed answers but lists only a few jobs (checked 2026-11-29);
+  # the company may have moved to another system. Its careers page blocks automated visits.
+  - {name: Autodesk, ats: workday, tenant: autodesk, wd: wd1, site: Ext}
+  - {name: Atlassian, ats: atlassian}
+  - {name: Palo Alto Networks, ats: workday, tenant: paloaltonetworks, wd: wd5, site: panwexternalcareers}
+  - {name: CrowdStrike, ats: workday, tenant: crowdstrike, wd: wd5, site: crowdstrikecareers}
+  - {name: Datadog, ats: greenhouse, board: datadog}
+  - {name: MongoDB, ats: greenhouse, board: mongodb}
+  - {name: Cloudflare, ats: greenhouse, board: cloudflare}
+  - {name: Okta, ats: greenhouse, board: okta}
+  - {name: Twilio, ats: greenhouse, board: twilio}
+  - {name: HubSpot, ats: greenhouse, board: hubspotjobs}
+  - {name: Zoom, ats: workday, tenant: zoom, wd: wd5, site: Zoom}
+  - {name: Dropbox, ats: greenhouse, board: dropbox}
+  - {name: NetApp, ats: eightfold, host: netapp.eightfold.ai, domain: netapp.com, api: v2}
+  - {name: Pure Storage, ats: greenhouse, board: purestorage}
+  - {name: Applied Materials, ats: workday, tenant: amat, wd: wd1, site: External}
+  - {name: Lam Research, ats: eightfold, host: careers.lamresearch.com, domain: lamresearch.com, api: pcsx}
+  - {name: Texas Instruments, ats: oracle, host: edbz.fa.us2.oraclecloud.com, site: CX}
+  - {name: Western Digital, ats: smartrecruiters, board: westerndigital}
+  - {name: Electronic Arts, ats: unsupported, note: "Career site (jobs.ea.com, Avature) has no public job feed"}
+
+  # Internet and consumer
+  - {name: Netflix, ats: eightfold, host: explore.jobs.netflix.net, domain: netflix.com, api: v2}
+  - {name: Uber, ats: unsupported, note: "Own career site blocks automated access"}
+  - {name: Lyft, ats: greenhouse, board: lyft}
+  - {name: Airbnb, ats: greenhouse, board: airbnb}
+  - {name: DoorDash, ats: greenhouse, board: doordashusa}
+  - {name: Pinterest, ats: greenhouse, board: pinterest}
+  - {name: Spotify, ats: lever, board: spotify}
+  - {name: eBay, ats: workday, tenant: ebay, wd: wd5, site: apply}
+  - {name: Expedia, ats: workday, tenant: expedia, wd: wd108, site: search}
+  - {name: Roblox, ats: greenhouse, board: roblox}
+
+  # Fintech and payments
+  - {name: PayPal, ats: workday, tenant: paypal, wd: wd1, site: jobs}
+  - {name: Block, ats: greenhouse, board: block}
+  - {name: Stripe, ats: greenhouse, board: stripe}
+  - {name: Coinbase, ats: greenhouse, board: coinbase}
+  - {name: Visa, ats: workday, tenant: visa, wd: wd5, site: Visa}
+  - {name: Mastercard, ats: workday, tenant: mastercard, wd: wd1, site: CorporateCareers}
+  - {name: American Express, ats: oracle, host: egug.fa.us2.oraclecloud.com, site: CX_1}
+
+  # Banks and investment
+  - {name: JPMorgan Chase, ats: oracle, host: jpmc.fa.oraclecloud.com, site: CX_1001}
+  - {name: Goldman Sachs, ats: unsupported, note: "Own career site (higher.gs.com) without a public job feed"}
+  - {name: Morgan Stanley, ats: workday, tenant: ms, wd: wd5, site: External}
+  - {name: Citi, ats: workday, tenant: citi, wd: wd5, site: "2"}
+  - {name: Bank of America, ats: workday, tenant: ghr, wd: wd1, site: Lateral-US}
+  - {name: Wells Fargo, ats: workday, tenant: wf, wd: wd1, site: WellsFargoJobs}
+  - {name: Capital One, ats: workday, tenant: capitalone, wd: wd12, site: Capital_One}
+  - {name: Fidelity, ats: workday, tenant: fmr, wd: wd1, site: targeted}
+  - {name: MSCI, ats: unsupported, note: "Uses iCIMS without a public job feed"}
+  - {name: Jefferies, ats: unsupported, note: "Public job system not identified"}
+
+  # North Carolina
+  - {name: SAS, ats: unsupported, note: "Uses iCIMS without a public job feed"}
+  - {name: Red Hat, ats: workday, tenant: redhat, wd: wd5, site: jobs}
+  - {name: Lenovo, ats: unsupported, note: "Career site (jobs.lenovo.com, Avature) has no public job feed"}
+  - {name: IQVIA, ats: workday, tenant: iqvia, wd: wd1, site: IQVIA}
+  - {name: Epic Games, ats: greenhouse, board: epicgames}

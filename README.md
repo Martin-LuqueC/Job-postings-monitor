@@ -3,8 +3,8 @@
 A small, free tool that checks the career sites of a list of companies once a day
 and emails you the **new** finance jobs in the United States.
 
-It runs by itself on GitHub Actions every morning at 7:00 am New York time, so your
-computer can be off. It costs nothing to run: no paid services, no AI APIs.
+It runs by itself every morning at 7:00 am with Windows Task Scheduler and sends a
+single email. It costs nothing to run: no paid services, no AI APIs.
 
 > **Built with Claude.** The code in this repository was written with the help of
 > Claude, an AI assistant by Anthropic, working step by step with the repository owner.
@@ -48,7 +48,8 @@ to get around blocks or CAPTCHAs, and it waits between requests to be polite.
 | `seen_jobs.json` | Jobs already emailed (updated automatically after each run) |
 | `main.py` | The program you run |
 | `monitor/` | The code: one file per job system in `monitor/sources/` |
-| `.github/workflows/daily.yml` | The daily schedule on GitHub Actions |
+| `run_daily.ps1` | The daily run on your computer (started by Windows Task Scheduler) |
+| `.github/workflows/daily.yml` | Optional manual run on GitHub Actions |
 | `.env.example` | Template for your email settings on your own computer |
 
 ## How to change the keywords
@@ -125,26 +126,44 @@ delete it at any time.
 .\.venv\Scripts\python.exe main.py --send-test --only "Stripe"
 ```
 
-## Run it every day on GitHub Actions
+## Run it every day on your computer
 
-1. Fork or copy this repository to your GitHub account.
-2. Go to **Settings > Secrets and variables > Actions** and add three secrets:
-   `GMAIL_USER`, `GMAIL_APP_PASSWORD` and `EMAIL_TO`.
-3. Go to the **Actions** tab, open **Daily job monitor** and click **Run workflow**
-   to test it.
+`run_daily.ps1` downloads the latest `seen_jobs.json` from GitHub, checks every
+company, sends one email and uploads the updated `seen_jobs.json` back, so jobs are
+never emailed twice. What happened in the last run is written to
+`logs/last_daily_run.log`.
 
-From then on it runs every day at 7:00 am New York time. After each run it saves
-`seen_jobs.json` back to the repository, so jobs are never emailed twice. If you
-also edit files on your computer, run `git pull` first to get the latest
-`seen_jobs.json`.
+To schedule it every day at 7:00 am, run this once in PowerShell from the project
+folder:
+
+```powershell
+$dir = (Get-Location).Path
+$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$dir\run_daily.ps1`"" -WorkingDirectory $dir
+$trigger = New-ScheduledTaskTrigger -Daily -At 7:00am
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName "Job postings monitor" -Action $action -Trigger $trigger -Settings $settings
+```
+
+If the computer is off or asleep at 7:00 am, the task runs as soon as it is back on.
+The time uses your computer's time zone.
 
 The first run emails every matching job that is open today, so that email is big.
 After that, each email only has the jobs published since the day before.
+
+### Why not GitHub Actions?
+
+The first version ran on GitHub Actions, but Workday career sites answer
+"429 Too Many Requests" to GitHub's shared servers, so about half of the companies
+could not be checked. The tool does not try to get around that, so the daily run
+moved to a personal computer. The workflow in `.github/workflows/daily.yml` is kept
+as a manual option (Actions tab > Daily job monitor > Run workflow), using three
+repository secrets: `GMAIL_USER`, `GMAIL_APP_PASSWORD` and `EMAIL_TO`.
 
 ## Limitations
 
 - Some companies (for example Google, Meta, Apple) have no public job feed, so they
   are reported as not supported.
+- The daily run needs the computer to be turned on at some point during the day.
 - Location and years of experience are read from the job text. When a job does not
   say, it is kept, so a few results may not fit perfectly.
 - Job sites change from time to time. If a company starts showing an error in the

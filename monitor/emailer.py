@@ -41,6 +41,17 @@ def _years(job) -> str:
     return f"{job.years_required}+ yrs" if job.years_required else "yrs not stated"
 
 
+def _error_lines(results) -> list[str]:
+    """Groups companies that failed for the same reason into one short line."""
+    by_reason: dict[str, list[str]] = {}
+    for r in results:
+        if r.status == "error":
+            reason = r.note.split(" for url")[0]  # drop the long web address
+            by_reason.setdefault(reason, []).append(r.name)
+    return [f"Could not be checked today ({reason}): {', '.join(names)}"
+            for reason, names in by_reason.items()]
+
+
 def _groups(results):
     """Companies that have new jobs, newest jobs first inside each one."""
     for r in results:
@@ -56,9 +67,8 @@ def build_text(results) -> str:
             lines.append(f"  - {j.title}\n    {j.location} | posted {j.posted or 'n/a'} | {_years(j)}"
                          f"\n    Apply: {j.url}")
     unsupported = [r.name for r in results if r.status == "unsupported"]
-    errors = [f"{r.name} ({r.note})" for r in results if r.status == "error"]
-    if errors:
-        lines.append("\nCould not be checked today: " + "; ".join(errors))
+    for line in _error_lines(results):
+        lines.append("\n" + line)
     if unsupported:
         lines.append("\nNot supported (check by hand): " + ", ".join(unsupported))
     return "\n".join(lines).strip() + "\n"
@@ -76,10 +86,7 @@ def build_html(results) -> str:
                 f'| {_years(j)}</span></li>')
         parts.append("</ul>")
     unsupported = [r.name for r in results if r.status == "unsupported"]
-    errors = [f"{r.name} ({r.note})" for r in results if r.status == "error"]
-    footer = []
-    if errors:
-        footer.append("Could not be checked today: " + e("; ".join(errors)))
+    footer = [e(line) for line in _error_lines(results)]
     if unsupported:
         footer.append("Not supported (check by hand): " + e(", ".join(unsupported)))
     if footer:
